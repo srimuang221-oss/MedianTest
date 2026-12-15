@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Median Rush เกมมัธยฐาน</title>
+<meta name="claude:search" content="เกมตอบคำถามจับเวลาเรื่องมัธยฐาน สำหรับกิจกรรม Do Now วิชาคณิตศาสตร์ มี 10 ข้อ ข้อละ 20 วินาที มีโบนัสความเร็ว เพลง และเสียงประกอบ เลือกคำตอบแล้วเห็นเฉลยพร้อมวิธีคิดและคะแนนรวม">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1f2a37;--line:#f2b705;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171e27;--card:#242e3b;--ink:#f1f4f7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171e27;--card:#242e3b;--ink:#f1f4f7;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mitr,"Noto Sans Thai",sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+h1{font-size:2.4rem;margin:1rem 0 .25rem;font-weight:600}
+.road{height:.5rem;margin:.75rem 0 1.25rem;background:repeating-linear-gradient(90deg,var(--line) 0 2rem,transparent 2rem 3rem)}
+.card{background:var(--card);border-radius:1rem;padding:1.25rem;font-size:1.3rem;line-height:1.6}
+.bar{display:flex;justify-content:space-between;gap:1rem}
+.time{height:.6rem;background:var(--line);border-radius:1rem;margin:.75rem 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1rem 0}
+button{font:600 1.3rem Mitr,"Noto Sans Thai",sans-serif;border:0;border-radius:.8rem;padding:1rem;cursor:pointer;color:#fff;background:#1f6fb2}
+button:nth-child(2){background:#b23a48}button:nth-child(3){background:#2e7d4f}button:nth-child(4){background:#6b4c9a}
+button:disabled{opacity:.35;cursor:default}button.right{opacity:1;outline:.3rem solid var(--line)}
+button:focus-visible{outline:.2rem solid var(--ink)}
+.go{width:100%;margin-top:1rem;background:var(--line);color:#1f2a37}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const Q=[
+["มัธยฐานของ 3, 7, 9, 12, 15 คือ",["7","9","12","9.2"],1,"ข้อมูลมี 5 ตัว ตัวที่ 3 คือ 9"],
+["มัธยฐานของ 8, 2, 6, 4 คือ",["4","5","6","8"],1,"เรียงได้ 2, 4, 6, 8 แล้ว (4+6)÷2 = 5"],
+["ข้อมูล 11 ตัว มัธยฐานอยู่ตำแหน่งที่",["5","5.5","6","11"],2,"(11+1)÷2 = 6"],
+["มัธยฐานของ 10, 20, 30, 40, 500 คือ",["30","40","120","500"],0,"ตัวกลางคือ 30 ค่า 500 ไม่ทำให้มัธยฐานเปลี่ยน"],
+["4, 4, x, 7, 9 เรียงจากน้อยไปมาก และมัธยฐานเป็น 6 ค่า x คือ",["4","5","6","7"],2,"x อยู่ตรงกลาง จึงเท่ากับ 6"],
+["ข้อมูล 40 ตัว มัธยฐานอยู่ตำแหน่งที่",["20","20.5","21","40"],1,"(40+1)÷2 = 20.5"],
+["มัธยฐานของ 15, 11, 19, 13, 17, 21 คือ",["15","16","17","19"],1,"เรียงได้ 11, 13, 15, 17, 19, 21 แล้ว (15+17)÷2 = 16"],
+["มัธยฐานของ 25, 18, 30, 22, 27 คือ",["22","25","27","30"],1,"เรียงได้ 18, 22, 25, 27, 30 ตัวกลางคือ 25"],
+["มัธยฐานของ 6, 6, 9, 10, 12, 12, 14, 15 คือ",["10","11","12","10.5"],1,"ตัวกลางคือ 10 และ 12 แล้ว (10+12)÷2 = 11"],
+["2, 5, x, 11 เรียงจากน้อยไปมาก และมัธยฐานเป็น 7 ค่า x คือ",["7","8","9","10"],2,"(5+x)÷2 = 7 ดังนั้น x = 9"]];
+const app=document.getElementById("app");
+let i,score,bonus,correct,left,timer;
+let ac,music,muted=false;
+function tone(f,t,d,type,v,to){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function stopMusic(){clearInterval(music)}
+function playMusic(){stopMusic();let n=0;const m=[523,659,784,659,587,698,880,698],step=()=>{tone(m[n%8],0,.22,"triangle",.12);if(n%2==0)tone(n%8<4?131:147,0,.3,"sine",.18);n++};step();music=setInterval(step,260)}
+function applause(){if(!ac||muted)return;const len=ac.sampleRate*.04,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/len,3);for(let c=0;c<220;c++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=Math.random()*2;s.buffer=buf;f.type="bandpass";f.frequency.value=900+Math.random()*1800;g.gain.value=.5*(1-t/2.4);s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+t)}[523,659,784,1047].forEach((f,k)=>tone(f,k*.1,.3,"square",.08))}
+function cry(){tone(300,0,.25,"square",.12,900);[0,1,2].forEach(k=>tone(700-k*90,.35+k*.45,.4,"sawtooth",.12,330-k*60))}
+function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}i=0;score=0;bonus=0;correct=0;show()}
+function home(){app.innerHTML='<h1>Median Rush</h1><div class="road"></div><div class="card">หาค่ากลางให้ไว 10 ข้อ ข้อละ 20 วินาที ข้อละ 10 คะแนน คะแนนเต็ม 100 คะแนน ตอบเร็วได้โบนัสเพิ่มข้อละไม่เกิน 5 อย่าลืมเปิดเสียง</div><button class="go">เริ่มเกม</button>';app.querySelector(".go").onclick=start}
+function show(){
+const [q,o]=Q[i];left=20;
+app.innerHTML=`<div class="bar"><span>ข้อ ${i+1} จาก ${Q.length}</span><span>${score} / ${Q.length*10} คะแนน โบนัส ${bonus}</span></div><div class="time"></div><div class="bar"><span id="sec">20 วินาที</span></div><div class="card">${q}</div><div class="opts">${o.map(t=>`<button>${t}</button>`).join("")}</div><div id="fb" aria-live="polite"></div><button id="mute">${muted?"เปิดเสียง":"ปิดเสียง"}</button>`;
+document.getElementById("mute").onclick=e=>{muted=!muted;e.target.textContent=muted?"เปิดเสียง":"ปิดเสียง"};
+playMusic();
+app.querySelectorAll(".opts button").forEach((b,k)=>b.onclick=()=>answer(k));
+const end=Date.now()+20000;
+timer=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);app.querySelector(".time").style.width=left*5+"%";document.getElementById("sec").textContent=Math.ceil(left)+" วินาที";if(!left)answer(-1)},100)}
+function answer(k){
+clearInterval(timer);stopMusic();
+const [,,a,why]=Q[i];let head=k<0?"หมดเวลา":"ยังไม่ถูก";
+if(k===a){const p=Math.ceil(left/4);score+=10;bonus+=p;correct++;head="👏 ถูกต้อง +10 โบนัส +"+p;applause()}else{head="😭 "+head;cry()}
+app.querySelectorAll(".opts button").forEach((b,j)=>{b.disabled=true;if(j===a){b.className="right";b.textContent="✓ "+b.textContent}});
+const fb=document.getElementById("fb");
+fb.innerHTML=`<div class="card"><strong>${head}</strong><br>${why}</div><button class="go">${i<Q.length-1?"ข้อต่อไป":"ดูคะแนน"}</button>`;
+fb.querySelector(".go").onclick=()=>{++i<Q.length?show():finish()}}
+function finish(){app.innerHTML=`<h1>${score} / ${Q.length*10} คะแนน</h1><p>โบนัสความเร็ว +${bonus} รวม ${score+bonus} คะแนน</p><div class="road"></div><div class="card">ตอบถูก ${correct} จาก ${Q.length} ข้อ<br>${correct>=7?"ผ่านด่าน พร้อมหามัธยฐานของข้อมูลแจกแจงความถี่แล้ว":"ลองอีกรอบ หรือทบทวนการเรียงข้อมูลและหาตัวกลาง"}</div><button class="go">เล่นอีกครั้ง</button>`;app.querySelector(".go").onclick=start}
+home();
+</script>
+</body>
+</html>
