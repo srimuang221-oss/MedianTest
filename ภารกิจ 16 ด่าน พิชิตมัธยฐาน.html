@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ภารกิจ 16 ด่าน พิชิตมัธยฐาน</title>
+<meta name="claude:search" content="เกมแบบทดสอบมัธยฐานของข้อมูลที่แจกแจงความถี่ 16 ข้อ นักเรียนเลือกหมายเลขของตน แสดงวิธีทำ เลือกชั้นมัธยฐาน ใส่คำตอบ แล้วเห็นคะแนนและเฉลย มีเพลงและเสียงประกอบ">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1f2a37;--line:#f2b705;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171e27;--card:#242e3b;--ink:#f1f4f7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171e27;--card:#242e3b;--ink:#f1f4f7;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mitr,"Noto Sans Thai",sans-serif;line-height:1.6}
+main{max-width:36rem;margin:auto;padding:1.25rem}
+h1{font-size:1.8rem;border-bottom:.4rem dashed var(--line);padding-bottom:.75rem}
+.card{background:var(--card);border-radius:1rem;padding:1rem;margin:1rem 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{padding:.4rem;border:1px solid var(--line);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+button,select,input{font:inherit;font-size:1.1rem;border-radius:.6rem;padding:.6rem;width:100%}
+button{background:var(--line);color:#1f2a37;border:0;cursor:pointer;font-weight:600}
+input,select{border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:.75rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const D=[[10,4,8,10,12,6],[20,5,9,10,9,7],[30,3,7,16,9,5],[40,6,9,8,11,6],[50,4,5,7,10,14],[10,7,9,8,10,6],[20,6,16,9,5,4],[30,2,8,8,16,6],[40,5,7,10,12,6],[50,8,10,8,9,5],[10,5,9,16,6,4],[20,4,6,8,16,6],[30,9,10,10,7,4],[40,5,8,16,8,3],[50,3,10,10,11,6],[10,6,8,8,12,6]];
+const app=document.getElementById("app");
+let ac,music;
+function tone(f,t,d,type,v,to){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function playMusic(){clearInterval(music);let n=0;const m=[392,494,587,494,440,523,659,523];music=setInterval(()=>tone(m[n++%8],0,.35,"triangle",.07),400)}
+function applause(){if(!ac)return;const len=ac.sampleRate*.04,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/len,3);for(let c=0;c<220;c++){const s=ac.createBufferSource(),g=ac.createGain(),t=Math.random()*2;s.buffer=buf;g.gain.value=.25*(1-t/2.4);s.connect(g).connect(ac.destination);s.start(ac.currentTime+t)}}
+function cry(){tone(300,0,.25,"square",.1,900);[0,1,2].forEach(k=>tone(700-k*90,.35+k*.45,.4,"sawtooth",.1,330-k*60))}
+function home(){clearInterval(music);app.innerHTML=`<h1>ภารกิจ 16 ด่าน พิชิตมัธยฐาน</h1><p>เลือกหมายเลขข้อของตนเอง คะแนนเต็ม 10</p><div class="grid">${D.map((_,i)=>`<button>${i+1}</button>`).join("")}</div>`;app.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>show(i))}
+function show(i){
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+playMusic();
+const [s,...f]=D[i],cls=f.map((_,k)=>`${s+10*k}–${s+10*k+9}`);
+app.innerHTML=`<h1>ข้อ ${i+1}</h1><p>คะแนนของนักเรียน 40 คน จงแสดงวิธีทำลงกระดาษ แล้วหามัธยฐาน</p><div class="card"><table><tr><th>คะแนน</th><th>ความถี่</th></tr>${cls.map((c,k)=>`<tr><td>${c}</td><td>${f[k]}</td></tr>`).join("")}</table></div><label>ชั้นมัธยฐาน<select id="c"><option value="">เลือกชั้น</option>${cls.map((c,k)=>`<option value="${k}">${c}</option>`).join("")}</select></label><label>มัธยฐาน (ทศนิยมไม่เกิน 2 ตำแหน่ง)<input id="m" inputmode="decimal"></label><button id="send">ส่งคำตอบ</button><button onclick="home()" style="margin-top:.75rem">กลับหน้าแรก</button><p id="msg" aria-live="polite"></p>`;
+document.getElementById("send").onclick=()=>{
+const c=document.getElementById("c").value,x=parseFloat(document.getElementById("m").value.replace(",","."));
+if(c===""||isNaN(x)){document.getElementById("msg").textContent="เลือกชั้นและใส่ตัวเลขคำตอบก่อนส่ง";return}
+let F=0,k=0;while(F+f[k]<20)F+=f[k++];
+const L=s+10*k-.5,me=L+(20-F)/f[k]*10,okC=+c===k,okM=Math.abs(x-me)<.0051,score=(okC?4:0)+(okM?6:0);
+clearInterval(music);score===10?applause():cry();
+app.innerHTML=`<h1>${score===10?"👏 เยี่ยมมาก":"😭 ยังไม่ครบ"} ${score} / 10</h1><div class="card">ข้อ ${i+1}<br>ชั้นมัธยฐาน ${cls[k]} ${okC?"✓":"✗"}<br>L = ${L}, F = ${F}, f = ${f[k]}, I = 10<br>Me = ${L} + ((20 − ${F}) ÷ ${f[k]}) × 10 = ${+me.toFixed(2)} ${okM?"✓":"✗"}</div><p>แสดงหน้าจอนี้พร้อมกระดาษวิธีทำให้ครูตรวจ</p><button onclick="home()">กลับหน้าแรก</button>`}}
+home();
+</script>
+</body>
+</html>
